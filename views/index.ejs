@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ClimaView</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="main-wrapper">
+    <h1>ClimaView</h1>
+
+    <div class="card">
+      <!-- Coordinate form -->
+      <form action="/weather" method="post">
+        <input type="text" name="latitude" placeholder="Latitude" required>
+        <input type="text" name="longitude" placeholder="Longitude" required>
+        <button type="submit">Get Weather</button>
+      </form>
+
+      <% if (locals.data) { %>
+        <h2>Location</h2>
+        <p>Latitude: <%= data.latitude %></p>
+        <p>Longitude: <%= data.longitude %></p>
+
+        <% 
+          const daysSet = new Set();
+          if (data.hourly && data.hourly.time) {
+            for (let i = 0; i < data.hourly.time.length; i++) {
+              const datePart = data.hourly.time[i].slice(0, 10); // YYYY-MM-DD
+              daysSet.add(datePart);
+            }
+          }
+          const days = Array.from(daysSet);
+        %>
+
+        <% if (days.length > 0) { %>
+          <div class="day-select-row">
+            <label for="day-select">Select day:</label>
+            <select id="day-select">
+              <% days.forEach(function(d, idx) { %>
+                <option value="<%= d %>" <%= idx === 0 ? "selected" : "" %>><%= d %></option>
+              <% }); %>
+            </select>
+          </div>
+        <% } %>
+
+        <h2>Hourly forecast</h2>
+        <table id="weather-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Temperature (°C)</th>
+              <th>Humidity (%)</th>
+              <th>Precipitation chance (%)</th>
+              <th>Visibility (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (data.hourly && data.hourly.time) { %>
+              <% for (let i = 0; i < data.hourly.time.length; i++) { 
+                   const fullTime = data.hourly.time[i];          // "YYYY-MM-DDTHH:MM"
+                   const day = fullTime.slice(0, 10);             // "YYYY-MM-DD"
+                   const timeOnly = fullTime.slice(11, 16);       // "HH:MM"
+              %>
+                <tr data-day="<%= day %>">
+                  <td><%= day %> <%= timeOnly %></td>
+                  <td><%= data.hourly.temperature_2m[i] %></td>
+                  <td><%= data.hourly.relative_humidity_2m[i] %></td>
+                  <td><%= data.hourly.precipitation_probability[i] %></td>
+                  <td><%= data.hourly.visibility[i] %></td>
+                </tr>
+              <% } %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="no-data">No hourly data available.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      <% } %>
+
+      <% if (typeof error !== "undefined" && error) { %>
+        <p class="error"><%= error %></p>
+      <% } %>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
