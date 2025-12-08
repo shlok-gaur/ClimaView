@@ -19,7 +19,7 @@ app.get("/", (req,res)=> {
 app.post("/weather", async (req, res) => {
     const latitude = req.body.latitude;
     const longitude = req.body.longitude;
-    const url = (`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,visibility&past_days=2&forecast_days=14`);
+    const url = (`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,visibility&past_days=2&forecast_days=10`);
 
     try {
     const response = await axios.get(url);
